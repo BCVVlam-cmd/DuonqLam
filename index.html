@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@DuonqTLam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="e5.jpg">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Press Start 2P',cursive;letter-spacing:1px;}
+    html,body{height:100%;overflow:hidden;color:#fff;}
+    #bg-video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(0.85);transition:filter .6s ease;}
+    #intro{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,.8);z-index:10;transition:opacity 1s ease;}
+    #intro h1{font-size:24px;color:#fff;text-shadow:0 0 20px #9cf,0 0 40px #9cf;cursor:pointer;animation:pulse 1.5s infinite alternate;}
+    @keyframes pulse{from{transform:scale(1);opacity:1;}to{transform:scale(1.1);opacity:.7;}}
+
+    /*thong tin*/
+    .profile-card{
+      position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      width:800px;padding:80px;border-radius:40px;text-align:center;
+      background:rgba(0,0,0,.25);backdrop-filter:blur(3px);
+      box-shadow:0 0 80px rgba(255,255,255,0.15);
+      transition:all .4s ease;cursor:pointer;opacity:0;overflow:hidden;
+      border:2px solid rgba(255,255,255,0.3);
+    }
+    .profile-card:hover{
+      background:rgba(255,255,255,.3);
+      box-shadow:0 0 100px rgba(255,255,255,.6);
+      border:2px solid rgba(255,255,255,0.8);
+    }
+
+    
+    .ripple{
+      position:absolute;top:50%;left:50%;
+      transform:translate(-50%,-50%) scale(0);
+      border-radius:50%;pointer-events:none;z-index:0;
+      background:radial-gradient(circle,rgba(255,255,255,0.8)0%,rgba(255,255,255,0.3)40%,transparent 70%);
+      animation:rippleExpand .9s ease-out forwards;
+    }
+    @keyframes rippleExpand{
+      from{transform:translate(-50%,-50%) scale(0);opacity:.8;}
+      to{transform:translate(-50%,-50%) scale(4.5);opacity:0;}
+    }
+
+    .info-corner{position:absolute;top:40px;left:50px;display:flex;align-items:center;gap:20px;z-index:1;}
+    .avatar{width:90px;height:90px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 20px rgba(255,255,255,.6);transition:all .3s ease;}
+    .text-info{display:flex;flex-direction:column;align-items:flex-start;}
+    .name{font-size:16px;font-weight:700;margin:0;text-shadow:0 0 10px #fff,0 0 20px #fff;animation:glow 2s ease-in-out infinite alternate;display:flex;align-items:center;gap:10px;}
+    @keyframes glow{from{text-shadow:0 0 10px #fff,0 0 20px #fff;}to{text-shadow:0 0 20px #fff,0 0 40px #fff;}}
+
+    
+    .song-name{
+      font-size:10px;
+      color:#fff;
+      opacity:0;
+      text-shadow:0 0 10px #fff,0 0 30px #fff;
+      transition:opacity 0.8s ease;
+      margin-left:250px;
+      transform:translateY(2px);
+      animation:shine 4s infinite;
+    }
+    @keyframes shine{
+      0%{filter:brightness(0.7);}
+      25%{filter:brightness(1.6);}
+      75%{filter:brightness(1.6);}
+      100%{filter:brightness(0.7);}
+    }
+
+    .desc{font-size:10px;opacity:.9;margin-top:6px;margin-bottom:8px;}
+
+    
+    .socials {display:flex;gap:14px;}
+    .socials svg {width:22px;height:22px;fill:#fff;filter:drop-shadow(0 0 5px #fff);transition:all .3s ease;cursor:pointer;}
+    .socials svg:hover {filter:drop-shadow(0 0 20px #fff) brightness(1.8);transform:scale(1.2);}
+
+    .highlightable{transition:all .25s ease;}
+    .highlightable:hover{filter:brightness(2) saturate(1.5);transform:scale(1.05);}
+    .avatar:hover{box-shadow:0 0 25px #fff,0 0 60px #fff;transform:scale(1.1);}
+    .name:hover,.desc:hover{text-shadow:0 0 20px #fff,0 0 50px #fff;}
+
+    
+    .music-player{
+      position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+      width:360px;display:flex;align-items:center;justify-content:flex-start;
+      padding:15px 25px;border-radius:20px;
+      background:rgba(0,0,0,0.25);backdrop-filter:blur(6px);
+      box-shadow:0 0 40px rgba(255,255,255,0.2);
+      text-align:left;transition:all .4s ease;opacity:0;z-index:1;
+      overflow:hidden;cursor:pointer;border:2px solid rgba(255,255,255,0.3);
+    }
+    .music-player:hover{background:rgba(255,255,255,0.3);box-shadow:0 0 60px rgba(255,255,255,0.6);transform:translateX(-50%) scale(1.03);border:2px solid rgba(255,255,255,0.8);}
+    .cover{width:50px;height:50px;border-radius:10px;margin-right:15px;}
+    .controls{flex:1;}
+    .buttons{display:flex;align-items:center;gap:10px;}
+    button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;}
+    .progress-container{width:100%;height:5px;background:rgba(255,255,255,.2);border-radius:5px;margin-top:5px;overflow:hidden;}
+    #progress{width:0%;height:100%;background:#fff;transition:width .08s linear;}
+
+    
+    .rain-dot{position:fixed;border-radius:50%;background:rgba(255,255,255,.9);filter:blur(1px) drop-shadow(0 0 6px rgba(255,255,255,.8));pointer-events:none;animation:dotFall linear forwards;}
+    @keyframes dotFall{to{transform:translateY(110vh);opacity:0;}}
+
+    
+    .typing-text{font-size:12px;margin-top:80px;color:#fff;text-align:center;text-shadow:0 0 10px #fff;white-space:pre-wrap;line-height:1.6;padding:0 20px;}
+    .cursor{display:inline-block;width:10px;height:14px;background:#fff;margin-left:4px;animation:blink .8s infinite;}
+    @keyframes blink{0%,50%{opacity:1;}51%,100%{opacity:0;}}
+
+    
+    #lyrics{margin-top:40px;font-size:11px;text-align:center;color:#fff;opacity:0;transition:opacity .8s ease;text-shadow:0 0 10px #fff,0 0 30px #fff;line-height:1.8;white-space:pre-line;}
+
+    @media(max-width:768px){
+      .profile-card{width:90%;padding:40px 20px;border-radius:25px;}
+      .info-corner{position:relative;flex-direction:column;top:0;left:0;justify-content:center;text-align:center;gap:10px;}
+      .avatar{width:70px;height:70px;}
+      .name{font-size:14px;flex-direction:column;align-items:center;}
+      .song-name{font-size:8px;margin-top:5px;margin-left:0;transform:translateY(2px);}
+      .desc{font-size:8px;}
+      .music-player{width:90%;flex-direction:column;align-items:center;text-align:center;padding:12px;bottom:20px;}
+      .cover{width:70px;height:70px;margin:0 0 10px 0;}
+      .buttons{justify-content:center;gap:20px;}
+      button{font-size:20px;}
+      .progress-container{height:6px;}
+      .typing-text{font-size:10px;margin-top:60px;line-height:1.4;}
+    }
+    
+    .credit {
+      position: fixed;
+      bottom: 15px;
+      right: 20px;
+      font-size: 10px;
+      color: #fff;
+      opacity: 0.8;
+      text-shadow: 0 0 10px #fff, 0 0 25px #9cf;
+      letter-spacing: 1px;
+      animation: glowCredit 2s ease-in-out infinite alternate;
+      z-index: 5;
+    }
+    @keyframes glowCredit {
+      from { text-shadow: 0 0 10px #fff, 0 0 25px #9cf; opacity: 0.8; }
+      to { text-shadow: 0 0 25px #fff, 0 0 50px #9cf; opacity: 1; }
+    }
+
+.view-counter {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  font-size: 10px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 1s ease;
+  font-family: 'Press Start 2P', monospace;
+  z-index: 5;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 10px white, 0 0 20px white;
+  transform: translate(-50%, -50%);
+  transition: transform 0.08s ease-out;
+  z-index: 9999;
+}
+
+* {
+  cursor: none !important;
+}
+
+  </style>
+</head>
+<body>
+ 
+<div class="view-counter" id="viewCounter">
+  view:<span id="viewerCount">367</span>
+</div>
+
+  <video preload="auto" loop muted playsinline id="bg-video"><source src="background.mp4" type="video/mp4"></video>
+  <div id="intro"><h1>PRESS ME</h1></div>
+
+  <div class="profile-card" id="profile">
+    <div class="info-corner">
+      <img src="avt.png" alt="Avatar" class="avatar highlightable">
+      <div class="text-info">
+        <h1 class="name highlightable">Duonq Lam <span class="song-name" id="songName"></span></h1>
+        <p class="desc highlightable">Contact:</p>
+        <div class="socials">
+       
+          <a href="https://zalo.me/0855497943" target="_blank" title="Zalo">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="white"/><text x="7" y="17" font-size="10" fill="black" font-weight="bold" font-family="Arial">Z</text></svg>
+          </a>
+          <a href="https://www.facebook.com/DuonqLaam" target="_blank" title="Facebook">
+            <svg viewBox="0 0 24 24"><path d="M12 2.04c-5.5 0-9.96 4.46-9.96 9.96 0 4.95 3.62 9.04 8.35 9.86v-6.98H7.9v-2.88h2.5V9.41c0-2.47 1.47-3.83 3.72-3.83 1.08 0 2.2.19 2.2.19v2.42h-1.24c-1.22 0-1.6.76-1.6 1.54v1.86h2.73l-.44 2.88h-2.29v6.98A9.97 9.97 0 0 0 22 12c0-5.5-4.46-9.96-10-9.96z"/></svg>
+          </a>
+          <a href="https://discord.com/users/841525494146793523" target="_blank" title="Discord">
+            <svg viewBox="0 0 24 24"><path d="M19.54 4.46A19.79 19.79 0 0 0 15.69 3a14.54 14.54 0 0 0-.7 1.43 18.39 18.39 0 0 0-5.98 0A14.54 14.54 0 0 0 8.3 3a19.73 19.73 0 0 0-3.84 1.47C2.23 9.23 1.36 13.9 1.64 18.51a19.94 19.94 0 0 0 5.82 2.99 15.23 15.23 0 0 0 1.32-2.12 11.27 11.27 0 0 1-2.08-.99c.18-.13.36-.26.54-.4a12.57 12.57 0 0 0 10.12 0c.18.14.36.27.54.4-.66.4-1.35.74-2.08.99.38.75.82 1.46 1.32 2.12a19.94 19.94 0 0 0 5.82-2.99c.36-5.49-.66-10.1-3.72-14.05zM8.72 15.75c-.97 0-1.77-.9-1.77-2.01s.78-2.01 1.77-2.01c.98 0 1.78.9 1.77 2.01 0 1.11-.78 2.01-1.77 2.01zm6.56 0c-.97 0-1.77-.9-1.77-2.01s.78-2.01 1.77-2.01c.98 0 1.78.9 1.77 2.01 0 1.11-.78 2.01-1.77 2.01z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="typing-text"><span id="typed-text"></span><span class="cursor"></span></div>
+    <div id="lyrics"></div>
+  </div>
+
+ 
+  <div class="music-player" id="music">
+    <img src="avt2.png" alt="Cover" class="cover" id="cover">
+    <div class="controls">
+      <audio id="audio" src="01.mp3"></audio>
+      <div class="buttons">
+        <button id="prev">⏮</button>
+        <button id="playPause">▶</button>
+        <button id="next">⏭</button>
+      </div>
+      <div class="progress-container"><div id="progress"></div></div>
+    </div>
+  </div>
+  <div class="credit">Created by: Duong Lam</div>
+
+  <script>
+    const intro=document.getElementById("intro"),profile=document.getElementById("profile"),
+    music=document.getElementById("music"),audio=document.getElementById("audio"),
+    playPause=document.getElementById("playPause"),progress=document.getElementById("progress"),
+    bgVideo=document.getElementById("bg-video"),cover=document.getElementById("cover"),
+    btnNext=document.getElementById("next"),btnPrev=document.getElementById("prev"),
+    songName=document.getElementById("songName"),lyricsEl=document.getElementById("lyrics");
+    let audioCtx,analyser,dataArray,playing=false,isHover=false;
+
+    
+    const playlist = [
+      { src: "01.mp3", cover: "avt2.png", name: "0.1 in the end", lrc: "01.lrc" },
+      { src: "888.mp3", cover: "avt3.png", name: "888", lrc: "888.lrc" },
+      { src: "caphe.mp3", cover: "avt4.png", name: "Ca phe - Min", lrc: "caphe.lrc" }
+    ];
+    let currentTrack = 0, lyricsData = [];
+
+    intro.addEventListener("click",()=>{
+      intro.style.opacity="0";
+      setTimeout(()=>intro.style.display="none",900);
+      profile.style.opacity="1";music.style.opacity="1";
+      bgVideo.muted=false;bgVideo.play();
+    });
+
+    function setupAudioAnalyzer(){
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      const src=audioCtx.createMediaElementSource(audio);
+      analyser=audioCtx.createAnalyser();analyser.fftSize=256;
+      dataArray=new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser);analyser.connect(audioCtx.destination);
+    }
+    function animateLight(){
+      if(!analyser)return;
+      analyser.getByteFrequencyData(dataArray);
+      let sum=0,max=0;for(let i of dataArray){sum+=i;if(i>max)max=i;}
+      const avg=sum/dataArray.length, intensity=Math.min(1,avg/150), peak=Math.min(1,max/220);
+      profile.style.background=`radial-gradient(circle at 50% 50%,rgba(255,255,255,${0.2+intensity*0.9}),rgba(0,0,0,.22)100%)`;
+      profile.style.boxShadow=`0 0 ${60+intensity*90}px rgba(255,255,255,${0.4+intensity*0.7}),
+                               0 0 ${120+intensity*150}px rgba(255,255,255,${0.3+intensity*0.7})`;
+      profile.style.border=`2px solid rgba(255,255,255,${0.5+intensity*0.5})`;
+      if(peak>0.65&&Math.random()<peak){
+        let r=document.createElement("div");
+        r.className="ripple";
+        r.style.left=50+(Math.random()*20-10)+"%";
+        r.style.top=50+(Math.random()*20-10)+"%";
+        profile.appendChild(r);
+        setTimeout(()=>r.remove(),900);
+      }
+      const rate=Math.floor(1+intensity*4);
+      for(let i=0;i<rate;i++)spawnDot(intensity);
+      requestAnimationFrame(animateLight);
+    }
+    function spawnDot(intensity){
+      const dot=document.createElement("div");
+      dot.className="rain-dot";
+      const size=2+Math.random()*2;
+      dot.style.width=dot.style.height=size+"px";
+      dot.style.left=Math.random()*100+"vw";
+      dot.style.top=-10+"px";
+      const duration=(3.5 - intensity*2.5)+Math.random()*1.5;
+      dot.style.animationDuration=duration+"s";
+      dot.style.opacity=0.3+intensity*0.7;
+      document.body.appendChild(dot);
+      setTimeout(()=>dot.remove(),duration*1000);
+    }
+
+    profile.addEventListener("mouseenter",()=>{isHover=true;bgVideo.style.filter="brightness(0.1)";});
+    profile.addEventListener("mouseleave",()=>{isHover=false;if(!playing)bgVideo.style.filter="brightness(0.85)";else bgVideo.style.filter="brightness(0.3)";});
+
+    function fadeVideoDown(){
+      let v=bgVideo.volume;
+      const fade=setInterval(()=>{v-=0.05;if(v<=0){v=0;clearInterval(fade);}bgVideo.volume=v;},100);
+      let b=0.85,t=setInterval(()=>{b-=.04;if(b<=0.3){b=0.3;clearInterval(t);}bgVideo.style.filter=`brightness(${isHover?0.1:b})`;},80);
+    }
+    function fadeVideoUp(){
+      let v=bgVideo.volume;
+      const fade=setInterval(()=>{v+=0.05;if(v>=1){v=1;clearInterval(fade);}bgVideo.volume=v;},100);
+      let b=0.3,t=setInterval(()=>{if(isHover){clearInterval(t);return;}b+=.04;if(b>=0.85){b=0.85;clearInterval(t);}bgVideo.style.filter=`brightness(${b})`;},80);
+    }
+
+    playPause.addEventListener("click",async()=>{
+      if(!audioCtx){setupAudioAnalyzer();requestAnimationFrame(animateLight);}
+      else if(audioCtx.state==="suspended")await audioCtx.resume();
+      if(!playing){
+        await audio.play();playPause.textContent="⏸";fadeVideoDown();showSongName();lyricsEl.style.opacity="1";
+      }else{
+        audio.pause();playPause.textContent="▶";fadeVideoUp();hideSongName();lyricsEl.style.opacity="0";
+      }
+      playing=!playing;
+    });
+
+    function showSongName(){songName.textContent="..."+playlist[currentTrack].name;songName.style.opacity="1";}
+    function hideSongName(){songName.style.opacity="0";}
+    audio.addEventListener("timeupdate",()=>{
+      if(audio.duration>0)progress.style.width=(audio.currentTime/audio.duration*100)+"%";
+      showLyricsAt(audio.currentTime);
+    });
+
+    
+    function loadTrack(index){
+      currentTrack=(index+playlist.length)%playlist.length;
+      audio.src=playlist[currentTrack].src;
+      cover.src=playlist[currentTrack].cover;
+      progress.style.width="0%";
+      lyricsEl.style.opacity=0;
+      loadLyrics(playlist[currentTrack].lrc);
+      if(playing){audio.play();showSongName();lyricsEl.style.opacity="1";}else hideSongName();
+    }
+    btnNext.addEventListener("click",()=>loadTrack(currentTrack+1));
+    btnPrev.addEventListener("click",()=>loadTrack(currentTrack-1));
+    audio.addEventListener("ended",()=>btnNext.click());
+
+    profile.addEventListener("mousemove",e=>{
+      const r=profile.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,
+      cx=r.width/2,cy=r.height/2,rx=((y-cy)/cy)*35,ry=((cx-x)/cx)*35;
+      profile.style.transform=`translate(-50%,-50%) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.05)`;
+    });
+    profile.addEventListener("mouseleave",()=>profile.style.transform="translate(-50%,-50%) rotateX(0deg) rotateY(0deg) scale(1)");
+
+    
+    const lines=[
+      "Chao Ban Nhe!","Toi la Lam",
+      "Hom nay ban the nao",
+      "Chuc ban mot ngay vui ve!",
+      "Trang web nay duoc tao boi Duong Lam,vao ngay 1/11/2025,su dung HTML,CSS va JavaScript de phat trien,","Project da duoc tai len GitHub,ban co the truy cap de xem code va chinh sua theo y thich","Web khong nham muc dich thu loi,vui long khong buon ban duoi moi hinh thuc nao",
+      "Cam on ban da ghe tham!",
+      "...",
+      "yeu Lan <3",
+      "...",
+      "Anh yeu em",
+      "I love you",
+      "Wo Ai Ni",
+      "Aishiteru","Te amo","Saranghae",
+      "Je t'aime","Ich liebe dich",
+      "Seni seviyorum","Eu te amo","Te iubesc",
+      "Люблю тебя","Mahal kita",
+      "أنا أحبك","Jeg elsker deg","S'agapo","Miluji tě","Saya cinta padamu",
+      "You are amazing just the way you are!","Believe in yourself and all that you are.",
+      "Every day is a new opportunity to grow and improve.","Thoi met qua ko viet nua :))",
+
+      "GOOD LUCK!"
+    ];
+    let lineIndex=0,charIndex=0;
+    const typedText=document.getElementById("typed-text");
+    function typeLine(){
+      if(charIndex<lines[lineIndex].length){
+        typedText.textContent+=lines[lineIndex].charAt(charIndex);
+        charIndex++;setTimeout(typeLine,80);
+      }else setTimeout(eraseLine,2000);
+    }
+    function eraseLine(){
+      if(charIndex>0){
+        typedText.textContent=lines[lineIndex].substring(0,charIndex-1);
+        charIndex--;setTimeout(eraseLine,40);
+      }else{lineIndex=(lineIndex+1)%lines.length;setTimeout(typeLine,800);}
+    }
+    window.addEventListener("load",()=>{setTimeout(typeLine,2500);loadLyrics(playlist[currentTrack].lrc);});
+
+   
+    async function loadLyrics(lrcFile){
+      lyricsData=[];
+      try{
+        const res=await fetch(lrcFile);
+        if(!res.ok)throw new Error("No LRC");
+        const text=await res.text();
+        const lines=text.split(/\r?\n/);
+        for(const line of lines){
+          const match=line.match(/\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\](.*)/);
+          if(match){
+            const min=parseInt(match[1]),sec=parseInt(match[2]),ms=parseInt(match[3]||0);
+            const time=min*60+sec+ms/1000;
+            const content=match[4].trim();
+            if(content)lyricsData.push({time,text:content});
+          }
+        }
+      }catch(e){console.log("Không có LRC cho bài này");}
+    }
+    let currentLyricIndex=-1;
+    function showLyricsAt(currentTime){
+      if(!lyricsData.length||!playing)return;
+      for(let i=0;i<lyricsData.length;i++){
+        if(currentTime>=lyricsData[i].time && (i===lyricsData.length-1 || currentTime<lyricsData[i+1].time)){
+          if(currentLyricIndex!==i){
+            currentLyricIndex=i;
+            lyricsEl.style.opacity=0;
+            setTimeout(()=>{
+              lyricsEl.textContent=lyricsData[i].text;
+              if(playing)lyricsEl.style.opacity=1;
+            },200);
+          }
+          break;
+        }
+      }
+    }
+    const viewCounter = document.getElementById("viewCounter");
+
+intro.addEventListener("click", () => {
+  intro.style.opacity = "0";
+  setTimeout(() => intro.style.display = "none", 900);
+  profile.style.opacity = "1";
+  music.style.opacity = "1";
+  bgVideo.muted = false;
+  bgVideo.play();
+
+  
+  setTimeout(() => viewCounter.style.opacity = "1", 1000);
+
+});
+
+const cursorDot = document.createElement("div");
+cursorDot.classList.add("cursor-dot");
+document.body.appendChild(cursorDot);
+
+window.addEventListener("mousemove", e => {
+  cursorDot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+});
+
+  </script>
+</body>
+</html>
